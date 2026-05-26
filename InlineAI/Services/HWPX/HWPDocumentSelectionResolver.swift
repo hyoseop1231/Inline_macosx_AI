@@ -1,5 +1,10 @@
 import Foundation
 
+// @MX:TODO: DEPRECATED — rhwp 경로에서는 `rhwp-mcp/src/planner/selection-resolver.ts` + `mutation-planner.ts` 가
+// 정본이다 (Phase A TS 포팅본, Phase C 편평화 이후 Swift Bridge 는 rhwp_apply_edit tool 에 위임).
+// 이 파일은 현재 `HWPXMCPBridgeService` 경로 (.hwpx 쓰기 폴백, legacy scan 휴리스틱) 에서만 사용된다.
+// rhwp-mcp 가 .hwpx 쓰기 (rhwp #196) 를 커버하고 scan 상위 로직까지 흡수하면 이 파일은 삭제 예정.
+
 struct HWPDocumentSelectionResolver: Sendable {
     let index: HWPDocumentIndex
 

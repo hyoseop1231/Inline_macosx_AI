@@ -1,5 +1,9 @@
 import Foundation
 
+// @MX:TODO: DEPRECATED — rhwp 경로는 `rhwp-mcp/src/planner/mutation-planner.ts` 를 정본으로 사용한다.
+// 현재 파일은 legacy `HWPXMCPBridgeService` (hwpx-mcp, .hwpx 쓰기 폴백) 에서만 유지.
+// rhwp-mcp 가 .hwpx 쓰기까지 커버하면 이 파일은 제거 예정.
+
 enum HWPDocumentMutationAction: Sendable, Equatable {
     case insertParagraph(sectionIndex: Int, afterIndex: Int, text: String)
     case deleteParagraph(sectionIndex: Int, paragraphIndex: Int)

@@ -1,7 +1,12 @@
 @preconcurrency import Foundation
 import OSLog
 
-// @MX:NOTE: Bridges InlineAI with external hwpx-mcp server (JSON-RPC 2.0 over stdio)
+// @MX:NOTE: Bridges InlineAI with external hwpx-mcp server (JSON-RPC 2.0 over stdio).
+// @MX:TODO: LEGACY FALLBACK ONLY — .hwp 및 .hwpx 읽기/편집의 정본 경로는 rhwp-mcp + HwpBridgeRouter + RhwpMcpBridgeService.
+// 이 서비스는 rhwp #196 (.hwpx 저장 차단) 때문에 .hwpx 쓰기 경로만 계속 유지한다.
+// 업스트림 rhwp 가 .hwpx 저장을 해소하면 Services/HWPX/ 전체가 제거 대상이 된다.
+// Phase A/C (2026-04-23): planner 알고리즘은 rhwp-mcp/src/planner/* (TS) 가 정본. Swift planner 파일들은
+// 이 서비스가 쓰는 동안만 deprecated 상태로 유지.
 
 protocol HWPXDirectEditing: Sendable {
     func replaceSelection(originalText: String, with transformedText: String, context: AppContext) async -> Bool

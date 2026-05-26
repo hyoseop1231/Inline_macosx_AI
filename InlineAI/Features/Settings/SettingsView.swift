@@ -34,6 +34,11 @@ struct SettingsView: View {
                 .tabItem {
                     Label("Diagnostics", systemImage: "stethoscope")
                 }
+
+            HwpBridgeSettingsView()
+                .tabItem {
+                    Label("HWP Bridge", systemImage: "doc.richtext")
+                }
         }
         .frame(minWidth: 520, minHeight: 420)
         .padding()

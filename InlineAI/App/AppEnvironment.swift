@@ -107,6 +107,19 @@ final class AppEnvironment {
         await hwpxMCPBridgeService.shutdown()
     }
 
+    // MARK: - HWP Bridge Factory
+
+    /// 기본 HWP 브리지 선택. Router 경로(기본) → `.hwp`/`.hwpx` 포맷별 분기.
+    /// `hwpBridgeUseRouter=false` 로 롤백 시 기존 `HWPXMCPBridgeService` 단독 사용.
+    /// @MX:NOTE: Stage 4 (RHWP_INTEGRATION_PLAN.md) feature flag — 런타임 회귀 방어용
+    static nonisolated func makeDefaultHwpBridge() -> any HWPXDirectEditing {
+        let useRouter = (UserDefaults.standard.object(forKey: "hwpBridgeUseRouter") as? Bool) ?? true
+        if useRouter {
+            return HwpBridgeRouter()
+        }
+        return HWPXMCPBridgeService()
+    }
+
     // MARK: - Initialization
 
     init(
@@ -116,7 +129,7 @@ final class AppEnvironment {
         keychainService: any KeychainServicing = KeychainService(),
         textInjectionService: any TextInjecting = TextInjectionService(),
         clipboardInjectionService: any TextInjecting = ClipboardInjectionService(),
-        hwpxMCPBridgeService: any HWPXDirectEditing = HWPXMCPBridgeService(),
+        hwpxMCPBridgeService: any HWPXDirectEditing = AppEnvironment.makeDefaultHwpBridge(),
         documentImportService: any ReferenceDocumentImporting = DocumentImportService(),
         referenceRankingService: any ReferenceRanking = ReferenceRankingService(),
         popupResultExportService: any PopupResultExporting = PopupResultExportService(),

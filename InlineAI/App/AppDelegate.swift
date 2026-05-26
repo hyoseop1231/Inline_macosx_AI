@@ -40,6 +40,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // @MX:NOTE: Stage 4 headless smoke — --rhwp-smoke <path> 로 기동하면 Router 검증 후 종료
+        if RhwpSmokeRunner.shouldRun() {
+            Task { @MainActor in
+                let code = await RhwpSmokeRunner.run(environment: environment)
+                await environment.shutdown()
+                NSApp.reply(toApplicationShouldTerminate: true)
+                exit(code)
+            }
+            return
+        }
+        // @MX:NOTE: Stage 7 router table-driven tests — --router-tests
+        if RhwpRouterTests.shouldRun() {
+            Task { @MainActor in
+                let code = await RhwpRouterTests.run()
+                exit(code)
+            }
+            return
+        }
         syncDefaultTemplateFromSettings()
         setupStatusItem()
         registerHotKey()

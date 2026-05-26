@@ -1,5 +1,9 @@
 import Foundation
 
+// @MX:TODO: DEPRECATED — rhwp 경로는 `rhwp-mcp/src/planner/mutation-planner.ts` 가 replaceText 경로를 통합 처리.
+// 현재 파일은 legacy `HWPXMCPBridgeService` (hwpx-mcp) 에서 run 보존 단일/다중 블록 교체 분기에만 사용.
+// rhwp-mcp 가 run 보존 replace 를 엔진 레벨에서 해소하면 이 파일은 제거 예정.
+
 enum HWPDocumentReplacementAction: Sendable, Equatable {
     case updateParagraph(sectionIndex: Int, paragraphIndex: Int, runIndex: Int, oldText: String)
     case updateParagraphPreservingStyles(sectionIndex: Int, paragraphIndex: Int, oldText: String)
