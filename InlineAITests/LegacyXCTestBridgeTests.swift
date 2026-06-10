@@ -461,6 +461,20 @@ struct Legacy_CharacterCountLabelTests_Suite {
 
 @Suite("Legacy XCTest - ClaudeAPIClientTests")
 struct Legacy_ClaudeAPIClientTests_Suite {
+    @Test("testBaseURLOverrideChangesEndpointAndOmitsEmptyKeyHeader")
+    func ClaudeAPIClientTests_testBaseURLOverrideChangesEndpointAndOmitsEmptyKeyHeader() async throws {
+        try await runLegacyTest(ClaudeAPIClientTests.self) { testCase in
+            try await testCase.testBaseURLOverrideChangesEndpointAndOmitsEmptyKeyHeader()
+        }
+    }
+
+    @Test("testTrailingSlashBaseURLNormalized")
+    func ClaudeAPIClientTests_testTrailingSlashBaseURLNormalized() async throws {
+        try await runLegacyTest(ClaudeAPIClientTests.self) { testCase in
+            try await testCase.testTrailingSlashBaseURLNormalized()
+        }
+    }
+
     @Test("testBuildsCorrectURLRequest")
     func ClaudeAPIClientTests_testBuildsCorrectURLRequest() async throws {
         try await runLegacyTest(ClaudeAPIClientTests.self) { testCase in

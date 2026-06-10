@@ -25,28 +25,49 @@ enum APIError: Error, Sendable {
 /// REQ-U-003: Uses OSLog, never logs user text or API keys
 actor ClaudeAPIClient: AITransforming {
     private static let logger = Logger(subsystem: "com.hyoseopkim.inline-ai", category: "ClaudeAPIClient")
-    private static let apiURL = URL(string: "https://api.anthropic.com/v1/messages")!
     private static let anthropicVersion = "2023-06-01"
-    private static let defaultModel = "claude-sonnet-4-20250514"
+
+    static let defaultBaseURL = "https://api.anthropic.com"
+    static let defaultModel = "claude-sonnet-4-6"
+
+    /// UserDefaults keys — Settings 의 API 탭에서 편집. 로컬 프록시(예: anthropic 프로토콜을
+    /// 말하는 antigravity-claude-proxy http://127.0.0.1:8080) 로 바꾸면 API 키 없이 동작한다.
+    static let baseURLDefaultsKey = "claudeAPIBaseURL"
+    static let modelDefaultsKey = "claudeModel"
 
     private let apiKey: String
+    private let baseURL: String
+    private let model: String
 
-    init(apiKey: String) {
+    init(apiKey: String, baseURL: String? = nil, model: String? = nil) {
         self.apiKey = apiKey
+        let defaults = UserDefaults.standard
+        let storedBase = defaults.string(forKey: Self.baseURLDefaultsKey)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let storedModel = defaults.string(forKey: Self.modelDefaultsKey)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        self.baseURL = baseURL ?? (storedBase?.isEmpty == false ? storedBase! : Self.defaultBaseURL)
+        self.model = model ?? (storedModel?.isEmpty == false ? storedModel! : Self.defaultModel)
     }
 
     // MARK: - Request Building
 
     /// Builds a URLRequest for the Claude Messages API with SSE streaming enabled.
     nonisolated func buildRequest(for request: TextTransformRequest) throws -> URLRequest {
-        var urlRequest = URLRequest(url: Self.apiURL)
+        let base = baseURL.hasSuffix("/") ? String(baseURL.dropLast()) : baseURL
+        guard let url = URL(string: base + "/v1/messages") else {
+            throw APIError.invalidResponse
+        }
+        var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "POST"
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        urlRequest.setValue(apiKey, forHTTPHeaderField: "x-api-key")
+        if !apiKey.isEmpty {
+            urlRequest.setValue(apiKey, forHTTPHeaderField: "x-api-key")
+        }
         urlRequest.setValue(Self.anthropicVersion, forHTTPHeaderField: "anthropic-version")
 
         let body: [String: Any] = [
-            "model": Self.defaultModel,
+            "model": model,
             "max_tokens": request.maxTokens,
             "stream": true,
             "system": request.promptTemplate.systemPrompt,

@@ -14,6 +14,10 @@ struct APIKeySettingsView: View {
     @State private var maskedDisplay: String = "Loading..."
     @State private var hasExistingKey: Bool = false
 
+    // 프록시/엔드포인트 override — 비우면 api.anthropic.com + Keychain 키 사용
+    @AppStorage(ClaudeAPIClient.baseURLDefaultsKey) private var apiBaseURL: String = ""
+    @AppStorage(ClaudeAPIClient.modelDefaultsKey) private var apiModel: String = ""
+
     var body: some View {
         Form {
             Section {
@@ -100,6 +104,25 @@ struct APIKeySettingsView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
+            }
+
+            Section {
+                TextField("Base URL (예: http://127.0.0.1:8080)", text: $apiBaseURL)
+                    .textFieldStyle(.roundedBorder)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("apiBaseURLInput")
+
+                TextField("Model (예: claude-sonnet-4-6)", text: $apiModel)
+                    .textFieldStyle(.roundedBorder)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("apiModelInput")
+            } header: {
+                Text("Endpoint Override (선택)")
+                    .font(.headline)
+            } footer: {
+                Text("anthropic Messages 프로토콜을 말하는 로컬 프록시로 바꾸면 API 키 없이 동작합니다. 비우면 기본값(api.anthropic.com / \(ClaudeAPIClient.defaultModel)).")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
             }
 
             Section {

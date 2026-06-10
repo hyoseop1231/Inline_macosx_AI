@@ -80,19 +80,32 @@ final class AppEnvironment {
     private let claudeClientFactory: @Sendable (String) -> any AITransforming
 
     func claudeAPIClient() async -> (any AITransforming)? {
-        guard let apiKey = (try? await keychainService.retrieveAPIKey()) ?? nil,
-              !apiKey.isEmpty else {
-            Self.logger.warning("No API key found in Keychain")
-            return nil
+        let storedKey = ((try? await keychainService.retrieveAPIKey()) ?? nil) ?? ""
+        let baseOverride = UserDefaults.standard
+            .string(forKey: ClaudeAPIClient.baseURLDefaultsKey)?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+
+        // 로컬/사내 프록시(base URL override)가 설정돼 있으면 API 키 없이도 동작한다.
+        let apiKey: String
+        if storedKey.isEmpty {
+            guard !baseOverride.isEmpty, baseOverride != ClaudeAPIClient.defaultBaseURL else {
+                Self.logger.warning("No API key found in Keychain")
+                return nil
+            }
+            apiKey = ""
+        } else {
+            apiKey = storedKey
         }
 
-        if let existing = _claudeAPIClient, _cachedAPIKey == apiKey {
+        // base URL 이 바뀌어도 캐시가 무효화되도록 캐시 키에 포함
+        let cacheKey = apiKey + "|" + baseOverride
+        if let existing = _claudeAPIClient, _cachedAPIKey == cacheKey {
             return existing
         }
 
         let client = claudeClientFactory(apiKey)
         _claudeAPIClient = client
-        _cachedAPIKey = apiKey
+        _cachedAPIKey = cacheKey
         return client
     }
 
