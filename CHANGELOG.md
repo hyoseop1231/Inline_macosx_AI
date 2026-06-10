@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### 2026-06-10 — 완성 라운드
+
+- 테스트 인프라 복구: Swift Testing 브릿지 재포함 (CLT→풀 Xcode 전환) — `swift test` 0건 침묵 사망 → **374 tests / 40 suites green**
+- `scripts/make_app.sh` 신설 — release 빌드 → InlineAI.app 번들 조립 → ad-hoc 서명 → 검증. /Applications 설치 지원
+- Claude API base URL/모델 설정화 (`claudeAPIBaseURL`/`claudeModel`) — anthropic 프로토콜 로컬 프록시 사용 시 API 키 불필요. Settings API 탭에 Endpoint Override 섹션
+- 기본 모델 claude-sonnet-4-20250514 → claude-sonnet-4-6
+- rhwp-mcp 엔진 0.7.15 호환 검증 — `--router-tests` 20/20, `--rhwp-smoke` PASS (scan 43블록 → replaceSelection → CFB magic 유지)
+
 ### Added
 
 - HWP/HWPX structured edit pipeline with document scan, block index, anchor resolution, and edit planning
