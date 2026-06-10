@@ -22,15 +22,10 @@ let package = Package(
             name: "InlineAITests",
             dependencies: ["InlineAI", "XCTest"],
             path: "InlineAITests",
-            // @MX:NOTE: LegacyXCTestBridge{Tests,AdditionalTests}.swift 는 기존 XCTest 를
-            // Swift Testing `@Test` 매크로로 중복 노출하는 브릿지. Testing framework 링크 없이는
-            // `ld: symbol(s) not found` 로 테스트 전체가 실패하므로 exclude.
-            // 2026-04-23 복구: XCTest 경로만 실행되도록 유지. LegacyXCTestRuntime.swift (XCTest only) 는 남김.
-            // @MX:TODO: Swift Testing 경로가 필요해지면 linkerSettings + swiftpm.sh 에 -F/-framework/rpath 추가 검토.
-            exclude: [
-                "LegacyXCTestBridgeTests.swift",
-                "LegacyXCTestBridgeAdditionalTests.swift",
-            ]
+            // 2026-06-10: 풀 Xcode(26.5) 설치로 Swift Testing 링크 가능 → 브릿지 2파일 재포함.
+            // (CLT-only 시절 `ld: symbol(s) not found` 로 exclude했던 것. 브릿지가 XCTest 스타일
+            // 테스트 클래스를 @Suite/@Test 로 노출해야 swift test 가 실제 테스트를 발견한다.)
+            exclude: []
         ),
     ]
 )
